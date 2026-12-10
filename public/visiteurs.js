@@ -167,6 +167,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     mountCounter();
     mountQuickScroll();
+    mountResponsivePolish();
     updateCounter();
   });
 })();
