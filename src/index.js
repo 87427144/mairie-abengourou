@@ -1,0 +1,72 @@
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    }
+  });
+}
+
+async function getStats(db) {
+  const row = await db.prepare(
+    "SELECT COUNT(*) AS total, SUM(CASE WHEN date(first_seen) = date('now') THEN 1 ELSE 0 END) AS today FROM visiteurs"
+  ).first();
+
+  return {
+    total: Number(row?.total || 0),
+    today: Number(row?.today || 0)
+  };
+}
+
+async function handleVisitors(request, env) {
+  if (!env.NEWS_DB) {
+    return json({ error: "Base de données indisponible." }, 503);
+  }
+
+  try {
+    if (request.method === "GET") {
+      return json(await getStats(env.NEWS_DB));
+    }
+
+    if (request.method !== "POST") {
+      return json({ error: "Méthode non autorisée." }, 405);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "Requête invalide." }, 400);
+    }
+
+    const visitorId = typeof body?.visitorId === "string" ? body.visitorId : "";
+    const validUuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (!validUuidV4.test(visitorId)) {
+      return json({ error: "Identifiant visiteur invalide." }, 400);
+    }
+
+    await env.NEWS_DB.prepare(
+      "INSERT OR IGNORE INTO visiteurs (visitor_id, first_seen) VALUES (?, datetime('now'))"
+    ).bind(visitorId).run();
+
+    return json(await getStats(env.NEWS_DB));
+  } catch (error) {
+    console.error("Erreur du compteur de visiteurs.", error);
+    return json({ error: "Le compteur est momentanément indisponible." }, 500);
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/visiteurs" || url.pathname === "/api/visiteurs/") {
+      return handleVisitors(request, env);
+    }
+
+    return env.ASSETS.fetch(request);
+  }
+};
