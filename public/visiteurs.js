@@ -77,6 +77,12 @@
       body{overflow-x:hidden}
       img,video,iframe{max-width:100%;height:auto}
       .container{width:min(92%,1180px);margin-inline:auto}
+      /* Logo institutionnel : dimensions fixes et image proportionnelle */
+      header .brand{display:flex;align-items:center;gap:12px;min-width:0;flex-shrink:0}
+      header .brand .logo{width:58px;height:58px;min-width:58px;min-height:58px;flex:0 0 58px;aspect-ratio:1/1;display:block;overflow:hidden;border-radius:50%;padding:0}
+      header .brand .logo img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;border-radius:50%}
+      header .brand>span:last-child{min-width:0;line-height:1.2}
+      header .brand strong{white-space:nowrap}
       .grid,.split,.footer-grid,.stats,.gallery,.form-grid{min-width:0}
       .card,.form,.stat,.hero-card{min-width:0}
       p,li,h1,h2,h3,a,button{overflow-wrap:anywhere}
@@ -94,6 +100,8 @@
         .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
       }
       @media(max-width:760px){
+        header .brand{gap:9px}
+        header .brand .logo{width:48px;height:48px;min-width:48px;min-height:48px;flex-basis:48px}
         .container{width:min(92%,680px)}
         .nav{gap:10px}
         .brand{gap:9px;min-width:0}
@@ -123,6 +131,8 @@
         .map{min-height:290px}
       }
       @media(max-width:420px){
+        header .brand .logo{width:44px;height:44px;min-width:44px;min-height:44px;flex-basis:44px}
+        header .brand{gap:8px}
         .container{width:calc(100% - 28px)}
         .brand strong{font-size:.78rem}
         .brand small{font-size:.52rem}
