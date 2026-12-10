@@ -47,7 +47,7 @@
     controls.innerHTML = '<button type="button" class="quick-scroll-btn" data-scroll="top" aria-label="Remonter en haut de page" title="Remonter en haut">↑</button><button type="button" class="quick-scroll-btn" data-scroll="bottom" aria-label="Descendre en bas de page" title="Descendre en bas">↓</button>';
     const style = document.createElement("style");
     style.textContent = `
-      #quickScrollControls{position:fixed;right:22px;bottom:24px;z-index:90;display:flex;flex-direction:column;gap:9px}
+      #quickScrollControls{position:fixed;right:22px;bottom:88px;z-index:90;display:flex;flex-direction:column;gap:9px}
       #quickScrollControls .quick-scroll-btn{width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;
         background:#0d6b45;color:#fff;font-size:27px;font-weight:800;line-height:1;cursor:pointer;
         box-shadow:0 5px 18px rgba(0,0,0,.24);transition:transform .2s,background .2s}
