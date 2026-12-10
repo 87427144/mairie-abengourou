@@ -1,3 +1,7 @@
+import { onRequestGet as getActualites, onRequestPost as postActualites } from "../functions/api/actualites.js";
+import { onRequestGet as getImage } from "../functions/api/actualites/image/[id].js";
+import { onRequestGet as getAudio } from "../functions/api/actualites/audio/[id].js";
+
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -9,7 +13,7 @@ function json(body, status = 200) {
   });
 }
 
-async function getStats(db) {
+async function getVisitorStats(db) {
   const row = await db.prepare(
     "SELECT COUNT(*) AS total, SUM(CASE WHEN date(first_seen) = date('now') THEN 1 ELSE 0 END) AS today FROM visiteurs"
   ).first();
@@ -27,7 +31,7 @@ async function handleVisitors(request, env) {
 
   try {
     if (request.method === "GET") {
-      return json(await getStats(env.NEWS_DB));
+      return json(await getVisitorStats(env.NEWS_DB));
     }
 
     if (request.method !== "POST") {
@@ -52,7 +56,7 @@ async function handleVisitors(request, env) {
       "INSERT OR IGNORE INTO visiteurs (visitor_id, first_seen) VALUES (?, datetime('now'))"
     ).bind(visitorId).run();
 
-    return json(await getStats(env.NEWS_DB));
+    return json(await getVisitorStats(env.NEWS_DB));
   } catch (error) {
     console.error("Erreur du compteur de visiteurs.", error);
     return json({ error: "Le compteur est momentanément indisponible." }, 500);
@@ -62,9 +66,30 @@ async function handleVisitors(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const path = url.pathname;
 
-    if (url.pathname === "/api/visiteurs" || url.pathname === "/api/visiteurs/") {
+    if (path === "/api/visiteurs" || path === "/api/visiteurs/") {
       return handleVisitors(request, env);
+    }
+
+    if (path === "/api/actualites" || path === "/api/actualites/") {
+      if (request.method === "GET") {
+        return getActualites({ request, env, params: {} });
+      }
+      if (request.method === "POST") {
+        return postActualites({ request, env, params: {} });
+      }
+      return json({ error: "Méthode non autorisée." }, 405);
+    }
+
+    const imageMatch = path.match(/^\/api\/actualites\/image\/([^/]+)\/?$/);
+    if (imageMatch && request.method === "GET") {
+      return getImage({ request, env, params: { id: decodeURIComponent(imageMatch[1]) } });
+    }
+
+    const audioMatch = path.match(/^\/api\/actualites\/audio\/([^/]+)\/?$/);
+    if (audioMatch && request.method === "GET") {
+      return getAudio({ request, env, params: { id: decodeURIComponent(audioMatch[1]) } });
     }
 
     return env.ASSETS.fetch(request);
