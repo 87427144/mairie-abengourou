@@ -166,7 +166,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const image=detailModal.querySelector('.news-detail-image');
     image.src=item.imageUrl||'';image.alt=item.title||'Illustration de l’actualité';image.hidden=!item.imageUrl;
     detailModal.querySelector('.badge').textContent='ACTUALITÉ';
-    const date=item.createdAt?new Date(item.createdAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
+    const parsedDate=item.createdAt?new Date(item.createdAt):null;
+    const date=item.createdAt?(parsedDate&&!Number.isNaN(parsedDate.getTime())?parsedDate.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):item.createdAt):'';
     detailModal.querySelector('.meta').textContent=date;
     detailModal.querySelector('h2').textContent=item.title||'';
     detailModal.querySelector('.news-detail-content p').textContent=item.subtitle||'';
