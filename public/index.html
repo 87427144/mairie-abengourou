@@ -19,7 +19,7 @@ img{max-width:100%;display:block}
 header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
 .nav{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:18px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:900}
-.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--green),var(--blue));display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.35rem;box-shadow:0 8px 20px rgba(13,107,69,.22)}
+.logo{width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;border:2px solid var(--orange);box-shadow:0 5px 16px rgba(9,48,35,.15)}.logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .brand small{display:block;color:var(--muted);font-weight:600;font-size:.68rem;letter-spacing:.08em}
 .brand strong{display:block;color:var(--navy);font-size:1rem}
 .navlinks{display:flex;align-items:center;gap:4px}
@@ -81,7 +81,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;ove
 </style></head><body>
 <div class="topbar"><div class="container"><span>COMMUNE D’ABENGOUROU • INDÉNIÉ-DJUABLIN • CÔTE D’IVOIRE • SALON DES COLLECTIVITES</span><span>ABENGOUROU, VILLE D’OPPORTUNITÉS</span></div></div>
 <header><div class="container nav">
-<a class="brand" href="index.html"><span class="logo">A</span><span><small>COMMUNE</small><strong>ABENGOUROU</strong></span></a>
+<a class="brand" href="index.html" aria-label="Accueil — Commune d’Abengourou"><span class="logo"><img src="images/logo-abengourou.jpg" alt="Logo officiel de la Commune d’Abengourou"></span><span><small>COMMUNE</small><strong>ABENGOUROU</strong></span></a>
 <nav class="navlinks"><a class="active" href="index.html">ACCUEIL</a><a class="" href="la-ville.html">LA VILLE</a><a class="" href="actions.html">NOS ACTIONS</a><a class="" href="projets.html">NOS PROJETS</a><a class="" href="investir.html">INVESTIR</a><a class="" href="culture-tourisme.html">CULTURE & TOURISME</a><a class="" href="actualites.html">ACTUALITÉS</a><a class="" href="contact.html">CONTACT</a><a class="cta" href="partenariat.html">PARTENARIAT</a></nav>
 <button class="menu" aria-label="Ouvrir le menu">☰</button>
 </div></header>
