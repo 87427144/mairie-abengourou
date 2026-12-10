@@ -1,7 +1,7 @@
 import { onRequestGet as getActualites, onRequestPost as postActualites } from "../functions/api/actualites.js";
 import { onRequestGet as getImage } from "../functions/api/actualites/image/[id].js";
 import { onRequestGet as getAudio } from "../functions/api/actualites/audio/[id].js";
-import { onRequestGet as getJT, onRequestPost as postJT, onRequestUpload as uploadJT, onRequestVideo as getJTVideo } from "../functions/api/jt.js";
+import { onRequestGet as getJT, onRequestPost as postJT, onRequestUpload as uploadJT, onRequestVideo as getJTVideo, onRequestDelete as deleteJT } from "../functions/api/jt.js";
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -77,6 +77,12 @@ export default {
       if (request.method === "GET") return getJT({ request, env, params: {} });
       if (request.method === "POST") return postJT({ request, env, params: {} });
       return json({ error: "Méthode non autorisée." }, 405);
+    }
+
+
+    const jtDeleteMatch = path.match(/^\/api\/jt\/([^/]+)\/?$/);
+    if (jtDeleteMatch && request.method === "DELETE") {
+      return deleteJT({ request, env, params: { id: decodeURIComponent(jtDeleteMatch[1]) } });
     }
 
     if (path === "/api/jt/upload" && request.method === "PUT") {
