@@ -38,6 +38,36 @@
     document.head.appendChild(style);
   }
 
+
+  function mountQuickScroll() {
+    if (document.querySelector("#quickScrollControls")) return;
+    const controls = document.createElement("div");
+    controls.id = "quickScrollControls";
+    controls.setAttribute("aria-label", "Navigation rapide dans la page");
+    controls.innerHTML = '<button type="button" class="quick-scroll-btn" data-scroll="top" aria-label="Remonter en haut de page" title="Remonter en haut">↑</button><button type="button" class="quick-scroll-btn" data-scroll="bottom" aria-label="Descendre en bas de page" title="Descendre en bas">↓</button>';
+    const style = document.createElement("style");
+    style.textContent = `
+      #quickScrollControls{position:fixed;right:22px;bottom:24px;z-index:90;display:flex;flex-direction:column;gap:9px}
+      #quickScrollControls .quick-scroll-btn{width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;
+        background:#0d6b45;color:#fff;font-size:27px;font-weight:800;line-height:1;cursor:pointer;
+        box-shadow:0 5px 18px rgba(0,0,0,.24);transition:transform .2s,background .2s}
+      #quickScrollControls .quick-scroll-btn:hover{background:#e87918;transform:scale(1.08)}
+      #quickScrollControls .quick-scroll-btn:focus-visible{outline:3px solid #e87918;outline-offset:3px}
+      @media(max-width:600px){#quickScrollControls{right:13px;bottom:16px;gap:7px}#quickScrollControls .quick-scroll-btn{width:42px;height:42px;font-size:24px}}
+      @media(prefers-reduced-motion:reduce){#quickScrollControls .quick-scroll-btn{transition:none}}
+    `;
+    document.head.appendChild(style);
+    document.body.appendChild(controls);
+    controls.addEventListener("click", event => {
+      const button = event.target.closest("button[data-scroll]");
+      if (!button) return;
+      const destination = button.dataset.scroll === "top"
+        ? 0
+        : Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      window.scrollTo({ top: destination, behavior: "smooth" });
+    });
+  }
+
   async function updateCounter() {
     const id = visitorId();
     try {
@@ -60,6 +90,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     mountCounter();
+    mountQuickScroll();
     updateCounter();
   });
 })();
