@@ -48,6 +48,25 @@ h2{font-size:clamp(2rem,4vw,3.25rem);line-height:1.1;color:var(--navy);margin-to
 .grid-2{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(3,1fr)}.grid-4{grid-template-columns:repeat(4,1fr)}
 .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 8px 25px rgba(10,50,35,.06)}
 .card-body{padding:24px}.card h3{color:var(--navy);margin-bottom:8px}.card p{color:var(--muted)}
+/* Actualités : aperçu court et lecture complète au clic */
+.news-card{cursor:pointer;transition:transform .2s,box-shadow .2s}
+.news-card:hover,.news-card:focus-visible{transform:translateY(-4px);box-shadow:var(--shadow);outline:2px solid rgba(13,107,69,.28);outline-offset:3px}
+.news-card h3,.news-card .news-summary{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.news-card h3{-webkit-line-clamp:2;line-clamp:2;min-height:3.1em}
+.news-card .news-summary{-webkit-line-clamp:2;line-clamp:2}
+.news-read-more{display:inline-flex;margin-top:14px;color:var(--green);font-weight:900;font-size:.84rem}
+.news-detail{position:fixed;inset:0;z-index:120;background:rgba(4,22,15,.78);display:none;align-items:center;justify-content:center;padding:22px}
+.news-detail.open{display:flex}
+.news-detail-panel{position:relative;background:#fff;width:min(760px,100%);max-height:90vh;overflow:auto;border-radius:22px;box-shadow:0 25px 80px rgba(0,0,0,.3)}
+.news-detail-image{width:100%;max-height:340px;object-fit:cover;background:#e5eee9}
+.news-detail-content{padding:26px}
+.news-detail-content h2{font-size:clamp(1.45rem,3vw,2.2rem);line-height:1.2;margin:12px 0}
+.news-detail-content p{color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.news-detail-close{position:absolute;top:12px;right:12px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(9,38,25,.88);color:#fff;font-size:1.8rem;cursor:pointer;z-index:1}
+.news-detail-audio{width:100%;margin-top:18px}
+.news-detail-download{display:inline-flex;margin-top:10px;color:var(--green);font-weight:800}
+@media(max-width:720px){.news-detail{padding:10px}.news-detail-content{padding:20px}.news-detail-image{max-height:230px}}
+
 .media{aspect-ratio:16/10;overflow:hidden;background:#dfe9e4}.media img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.card:hover .media img{transform:scale(1.04)}
 .badge{display:inline-block;padding:6px 9px;border-radius:999px;background:#eaf5ef;color:var(--green);font-size:.72rem;font-weight:900}
 .hero-card{background:#fff;border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
@@ -137,6 +156,47 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('.navlinks a').forEach(a=>a.addEventListener('click',()=>links?.classList.remove('open')));
   const newsGrid=document.querySelector('.grid.grid-3');
   const newsForm=document.querySelector('#newsForm'), newsStatus=document.querySelector('#newsFormStatus');
+  const detailModal=document.createElement('div');
+  detailModal.className='news-detail';detailModal.setAttribute('role','dialog');detailModal.setAttribute('aria-modal','true');detailModal.setAttribute('aria-label','Détails de l’actualité');
+  detailModal.innerHTML='<div class="news-detail-panel"><button class="news-detail-close" type="button" aria-label="Fermer">×</button><img class="news-detail-image" alt=""><div class="news-detail-content"><span class="badge"></span><div class="meta"></div><h2></h2><p></p><div class="news-detail-audio-wrap"></div></div></div>';
+  document.body.append(detailModal);
+  const closeNewsDetail=()=>{detailModal.classList.remove('open');document.body.style.overflow=''};
+  const openNewsDetail=item=>{
+    if(!item)return;
+    const image=detailModal.querySelector('.news-detail-image');
+    image.src=item.imageUrl||'';image.alt=item.title||'Illustration de l’actualité';image.hidden=!item.imageUrl;
+    detailModal.querySelector('.badge').textContent='ACTUALITÉ';
+    const date=item.createdAt?new Date(item.createdAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
+    detailModal.querySelector('.meta').textContent=date;
+    detailModal.querySelector('h2').textContent=item.title||'';
+    detailModal.querySelector('.news-detail-content p').textContent=item.subtitle||'';
+    const audioWrap=detailModal.querySelector('.news-detail-audio-wrap');audioWrap.replaceChildren();
+    if(item.audioUrl){
+      const audio=document.createElement('audio');audio.className='news-detail-audio';audio.controls=true;audio.preload='none';audio.src=`${item.audioUrl}?inline=1`;audio.setAttribute('aria-label',`Écouter : ${item.title}`);
+      const download=document.createElement('a');download.className='news-detail-download';download.href=item.audioUrl;download.download='actualite.mp3';download.textContent='Télécharger le fichier audio';
+      audioWrap.append(audio,download);
+    }
+    detailModal.classList.add('open');document.body.style.overflow='hidden';
+    detailModal.querySelector('.news-detail-close').focus();
+  };
+  newsGrid?.querySelectorAll('.card').forEach(card=>{
+    const image=card.querySelector('.media img'),title=card.querySelector('h3'),summary=card.querySelector('.card-body p'),meta=card.querySelector('.meta');
+    card.classList.add('news-card');card.tabIndex=0;card.setAttribute('role','button');
+    card.setAttribute('aria-label',`Lire l’actualité : ${title?.textContent||''}`);
+    card._newsDetails={title:title?.textContent||'',subtitle:summary?.textContent||'',imageUrl:image?.getAttribute('src')||'',createdAt:meta?.textContent||''};
+    if(summary)summary.classList.add('news-summary');
+    const readMore=document.createElement('span');readMore.className='news-read-more';readMore.textContent='Lire les détails →';card.querySelector('.card-body')?.append(readMore);
+  });
+  newsGrid?.addEventListener('click',event=>{
+    if(event.target.closest('a,button,audio,input,select,textarea'))return;
+    const card=event.target.closest('.news-card');if(card)openNewsDetail(card._newsDetails);
+  });
+  newsGrid?.addEventListener('keydown',event=>{
+    if((event.key==='Enter'||event.key===' ')&&event.target.classList.contains('news-card')){event.preventDefault();openNewsDetail(event.target._newsDetails)}
+  });
+  detailModal.querySelector('.news-detail-close').addEventListener('click',closeNewsDetail);
+  detailModal.addEventListener('click',event=>{if(event.target===detailModal)closeNewsDetail()});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&detailModal.classList.contains('open'))closeNewsDetail()});
   let addedNews=[];
   const showNewsStatus=(message,isError=false)=>{if(newsStatus){newsStatus.textContent=message;newsStatus.style.color=isError?'#b42318':'#0d6b45'}};
   const readApiResponse=async response=>{
@@ -146,21 +206,18 @@ document.addEventListener('DOMContentLoaded',()=>{
     return result;
   };
   const createNewsCard=item=>{
-    const card=document.createElement('article');card.className='card';card.dataset.status='vie';
+    const card=document.createElement('article');card.className='card news-card';card.dataset.status='vie';
+    card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label',`Lire l’actualité : ${item.title}`);
+    card._newsDetails={title:item.title,subtitle:item.subtitle,imageUrl:item.imageUrl,createdAt:item.createdAt,audioUrl:item.audioUrl||''};
     const media=document.createElement('div');media.className='media';
     const image=document.createElement('img');image.src=item.imageUrl;image.alt=item.title;media.append(image);
     const body=document.createElement('div');body.className='card-body';
     const badge=document.createElement('span');badge.className='badge';badge.textContent='ACTUALITÉ';
     const date=document.createElement('div');date.className='meta';date.textContent=new Date(item.createdAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
     const title=document.createElement('h3');title.textContent=item.title;
-    const subtitle=document.createElement('p');subtitle.textContent=item.subtitle;
-    body.append(badge,date,title,subtitle);card.append(media,body);
-    if(item.audioUrl){
-      const audioArea=document.createElement('div');audioArea.className='news-audio';
-      const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=`${item.audioUrl}?inline=1`;audio.setAttribute('aria-label',`Écouter l’actualité : ${item.title}`);
-      const download=document.createElement('a');download.className='audio-download';download.href=item.audioUrl;download.download='actualite.mp3';download.textContent='Télécharger le MP3';
-      audioArea.append(audio,download);body.append(audioArea);
-    }
+    const subtitle=document.createElement('p');subtitle.className='news-summary';subtitle.textContent=item.subtitle;
+    const readMore=document.createElement('span');readMore.className='news-read-more';readMore.textContent='Lire les détails →';
+    body.append(badge,date,title,subtitle,readMore);card.append(media,body);
     const activeFilter=document.querySelector('.filter.active')?.dataset.filter;
     if(activeFilter&&activeFilter!=='tous'&&activeFilter!=='vie')card.style.display='none';
     newsGrid?.prepend(card);
