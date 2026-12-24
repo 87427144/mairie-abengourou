@@ -78,6 +78,18 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;ove
 @media(max-width:720px){.topbar .container{display:none}.nav{min-height:68px}.logo{width:42px;height:42px}.split,.grid-2,.grid-3,.grid-4,.form-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.gallery{grid-template-columns:1fr 1fr}.section{padding:62px 0}.hero{min-height:72vh}.hero .container{padding:70px 0}.footer-grid{grid-template-columns:1fr}.page-hero{padding:60px 0}}
 @media(min-width:1800px){body{font-size:18px}.container{width:min(90%,1500px)}.hero{min-height:78vh}.section{padding:110px 0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* Portraits de la municipalité */
+.municipality-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.municipality-card{background:#fff;border:1px solid var(--orange);border-radius:18px;overflow:hidden;text-align:center;box-shadow:0 8px 25px rgba(10,50,35,.06)}
+.municipality-photo{aspect-ratio:4/5;background:linear-gradient(145deg,#f5f7f5,#e8eee9);display:flex;align-items:center;justify-content:center;border-bottom:3px solid var(--orange);color:#738078;font-weight:800;font-size:.9rem;letter-spacing:.04em}
+.municipality-photo span{padding:12px;border:1px dashed #aab8af;border-radius:12px}
+.municipality-caption{padding:17px 12px 19px}
+.municipality-caption strong{display:block;color:var(--navy);font-size:1rem;line-height:1.4}
+.municipality-caption small{display:block;color:var(--orange);font-weight:800;margin-top:5px}
+@media(max-width:900px){.municipality-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.municipality-grid{gap:12px}.municipality-caption{padding:13px 8px}.municipality-caption strong{font-size:.88rem}.municipality-caption small{font-size:.78rem}}
+
 </style>
 <style id="site-responsive-polish">
 /* Harmonisation responsive et confort de navigation */
@@ -167,6 +179,22 @@ button,.btn{min-height:44px}
 </div></header>
 
 <section class="page-hero"><div class="container"><div class="eyebrow" style="color:#ffd28e">LA VILLE • MONOGRAPHIE COMMUNALE</div><h1>Abengourou, une cité royale tournée vers l’avenir.</h1><p>Découvrez l’histoire, l’organisation municipale, le territoire, la population, l’économie, les infrastructures et les défis de la Commune d’Abengourou.</p></div></section>
+
+
+<section class="section alt" id="municipalite">
+ <div class="container">
+  <div class="section-head"><div><div class="eyebrow">Équipe municipale</div><h2>Le maire et ses adjoints</h2></div></div>
+  <div class="municipality-grid">
+   <article class="municipality-card"><div class="municipality-photo"><span>PHOTO À VENIR</span></div><div class="municipality-caption"><strong>ADOM Hervé Patrick</strong><small>Maire</small></div></article>
+   <article class="municipality-card"><div class="municipality-photo"><span>PHOTO À VENIR</span></div><div class="municipality-caption"><strong>AMOIKON Banga Mian</strong><small>1er Adjoint au Maire</small></div></article>
+   <article class="municipality-card"><div class="municipality-photo"><span>PHOTO À VENIR</span></div><div class="municipality-caption"><strong>N’DRI Affoué Angèle</strong><small>2e Adjoint au Maire</small></div></article>
+   <article class="municipality-card"><div class="municipality-photo"><span>PHOTO À VENIR</span></div><div class="municipality-caption"><strong>BROU Marc</strong><small>3e Adjoint au Maire</small></div></article>
+   <article class="municipality-card"><div class="municipality-photo"><span>PHOTO À VENIR</span></div><div class="municipality-caption"><strong>BAH Abdoulaye</strong><small>4e Adjoint au Maire</small></div></article>
+   <article class="municipality-card"><div class="municipality-photo"><span>PHOTO À VENIR</span></div><div class="municipality-caption"><strong>AFAGNI Hortense Adjo épouse KOUADIO</strong><small>5e Adjoint au Maire</small></div></article>
+   <article class="municipality-card"><div class="municipality-photo"><span>PHOTO À VENIR</span></div><div class="municipality-caption"><strong>SAWADOGO Salif</strong><small>6e Adjoint au Maire</small></div></article>
+  </div>
+ </div>
+</section>
 
 <section class="section" id="monographie-sommaire"><div class="container">
  <div class="section-head"><div><div class="eyebrow">Explorer la commune</div><h2>La monographie d’Abengourou</h2></div><p class="lead"></p></div>
