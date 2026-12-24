@@ -85,7 +85,7 @@ export default {
       return deleteJT({ request, env, params: { id: decodeURIComponent(jtDeleteMatch[1]) } });
     }
 
-    if (path === "/api/jt/upload" && request.method === "PUT") {
+    if (path === "/api/jt/upload") {
       return uploadJT({ request, env, params: {} });
     }
 
